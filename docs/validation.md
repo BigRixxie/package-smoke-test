@@ -71,5 +71,5 @@ and they stay after uninstallation. The configuration allows that with `keep`.
   `apt-get satisfy`.
 - `stays_running` with a real graphical program, only with a console program.
 - Self-hosted runners and GitHub Enterprise Server. The reusable workflow cannot work on
-  Enterprise Server, because it needs `job.workflow_sha`.
+  Enterprise Server, because it needs `uses: $/`.
 - The reusable workflow called from another repository. CI calls it from this one.

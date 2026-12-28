@@ -14,7 +14,50 @@ GitHub Action, a reusable workflow or a command line program.
 
 ## Quick start
 
-1. Describe your packages in `package-smoke-test.yml`:
+Try it first with a package that is known to work. These two files need no changes and
+work in any repository. They test a published package of
+[UniConvertor Next](https://github.com/BigRixxie/uniconvertor-next).
+
+`package-smoke-test.yml`:
+
+```yaml
+version: 1
+packages:
+  - name: ubuntu-package
+    type: deb
+    image: ubuntu:24.04
+    artifact:
+      repo: BigRixxie/uniconvertor-next
+      tag: v2.1.0a1
+      asset: uniconvertor-next-2.1.0a1-ubuntu24.04-amd64.deb
+    checksums: SHA256SUMS
+    executable: uniconvertor
+    expected_version: 2.1.0a1
+    version_args: [--parts]
+    tests:
+      - args: [--help]
+        output_contains: SVG
+```
+
+`.github/workflows/test-packages.yml`:
+
+```yaml
+name: Test packages
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test-packages:
+    uses: BigRixxie/package-smoke-test/.github/workflows/test-packages.yml@v0.1.0
+    with:
+      runners: '["ubuntu-latest"]'
+```
+
+## Your own packages
+
+Describe the files your build makes. Replace `myapp` and the arguments:
 
 ```yaml
 version: 1
@@ -38,22 +81,11 @@ packages:
         creates: [out.pdf]
 ```
 
-2. Call it between the job which builds and the job which publishes:
-
-```yaml
-  test-packages:
-    needs: build
-    uses: BigRixxie/package-smoke-test/.github/workflows/test-packages.yml@v0.1.0
-    with:
-      artifact: packages              # name used with actions/upload-artifact
-      vars: VERSION=1.2.3
-
-  publish:
-    needs: test-packages              # nothing is published if a package is broken
-```
-
-Complete workflows to copy: [before a release](examples/workflows/before-release.yml),
-[an already published release](examples/workflows/published-release.yml).
+Then test them between the job which builds and the job which publishes, so a broken
+package is never published. Copy
+[before-release.yml](examples/workflows/before-release.yml) and replace
+`./build-packages.sh` with your build. For files which are already published there is
+[published-release.yml](examples/workflows/published-release.yml).
 
 ## Real output
 

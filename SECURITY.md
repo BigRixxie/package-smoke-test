@@ -29,6 +29,11 @@ hostile.
   the job are not passed to it, but it runs as the same user, often as administrator,
   and can read files and processes of the runner. Test packages in a job of its own
   with `permissions: contents: read`, without secrets, and never publish from that job.
+  The reusable workflow is such a job: it declares no secrets, so it cannot read them even
+  with `secrets: inherit`, and it limits its own token to reading.
+- A hostile package could take the token of the runner for artifacts and replace an
+  artifact of the same run. Publish the files of the build by the number of the artifact,
+  as in [before-release.yml](examples/workflows/before-release.yml), not by its name.
 - A container is not a virtual machine. Do not analyse malware with this program.
 - Containers have network access.
 - A checksum from the same release shows that a file is complete, not who made it.
