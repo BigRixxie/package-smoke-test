@@ -146,11 +146,18 @@ class WindowsTarget(LocalTarget):
         link = next((path for path in places if os.path.isfile(path)), None)
         if link is None:
             raise CheckFailed(f"there is no shortcut {name} in the Start menu or on the desktop")
-        script = "(New-Object -ComObject WScript.Shell).CreateShortcut($env:PST_LINK).TargetPath"
+        # Without cmdlets: loading their modules can take half a minute on a new machine.
+        script = (
+            "$shell = [Activator]::CreateInstance([Type]::GetTypeFromProgID('WScript.Shell')); "
+            "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); "
+            "[Console]::Write($shell.CreateShortcut($env:PST_LINK).TargetPath)"
+        )
         command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script]
-        result = run(command, timeout=60, env={**self.app_env(), "PST_LINK": link})
+        result = run(command, timeout=120, env={**self.app_env(), "PST_LINK": link})
         target = result.output.strip()
-        if result.exit_code != 0 or not target or not os.path.exists(target):
+        if result.exit_code != 0 or result.timed_out:
+            raise CheckFailed(f"cannot read {link}: {target or 'no answer from PowerShell'}")
+        if not target or not os.path.exists(target):
             raise CheckFailed(f"{link} points to '{target}', which does not exist")
         return f"{link} points to {target}"
 

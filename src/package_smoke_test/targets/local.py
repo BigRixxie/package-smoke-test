@@ -66,7 +66,7 @@ class LocalTarget(Target):
 
     def remember_files(self) -> None:
         # The shared directories belong to the system, even if this installer was the
-        # first to need one, such as AppData\\Local\\Programs.
+        # first to need one, such as AppData\Local\Programs.
         self.before = self.snapshot() | set(self.shallow_dirs())
 
     def snapshot(self) -> set[str]:
