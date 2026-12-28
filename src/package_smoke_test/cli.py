@@ -82,10 +82,12 @@ def _run(args: argparse.Namespace, packages: list[Package]) -> int:
     if unknown := chosen - {p.name for p in packages}:
         raise ConfigError(f"--package: there is no package {', '.join(sorted(unknown))}")
     selected = [p for p in packages if not chosen or p.name in chosen]
-    here = runner.current_system()
-    if chosen and (wrong := [p for p in selected if not runner.runs_here(p)]):
-        raise ConfigError(f"--package: {wrong[0].name} needs {wrong[0].system}, this is {here}")
-    on_host = [p.name for p in selected if p.system != "Linux" and runner.runs_here(p)]
+    missing = {p.name: runner.missing_here(p) for p in selected}
+    if chosen:
+        for name, reason in missing.items():
+            if reason:
+                raise ConfigError(f"--package: {name} {reason}")
+    on_host = [p.name for p in selected if p.system != "Linux" and not missing[p.name]]
     if on_host and not (args.allow_host_install or _host_is_disposable()):
         raise ConfigError(
             f"{', '.join(on_host)} would be installed on this machine, not in a container. "
@@ -96,12 +98,12 @@ def _run(args: argparse.Namespace, packages: list[Package]) -> int:
     results = []
     for package in selected:
         print(f"\n{package.name} ({package.type})")
-        if runner.runs_here(package):
+        if reason := missing[package.name]:
+            result = runner.skip(package, reason)
+            print(report.console(result.checks[0]))
+        else:
             logs = args.report_dir / "logs"
             result = runner.test_package(package, logs, lambda c: print(report.console(c)))
-        else:
-            result = runner.skip(package, f"needs {package.system}, this is {here}")
-            print(report.console(result.checks[0]))
         results.append(result)
 
     summary = report.write_all(results, args.report_dir)

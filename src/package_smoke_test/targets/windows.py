@@ -87,6 +87,12 @@ def _path_entries() -> list[str]:
 
 class WindowsTarget(LocalTarget):
     ignore_case = True
+    # Firefox on runners of GitHub has a scheduled task, the others are of Windows itself
+    noise = tuple(
+        rf"%{place}%\{name}"
+        for place in ("APPDATA", "LOCALAPPDATA")
+        for name in ("Mozilla", "Microsoft", "Packages", "ConnectedDevicesPlatform", "D3DSCache")
+    )
     before_path: list[str]
 
     def prepare(self) -> None:
@@ -95,7 +101,7 @@ class WindowsTarget(LocalTarget):
             system = "Windows" if version.product_type == 1 else "Windows Server"
             self.environment = f"{system}, build {version.build}, this machine"
         self.before_path = _path_entries()
-        self.before = self.snapshot()
+        self.remember_files()
 
     def shallow_dirs(self) -> Iterable[str]:
         names = ("PROGRAMFILES", "PROGRAMFILES(X86)", "PROGRAMDATA", "APPDATA", "LOCALAPPDATA",

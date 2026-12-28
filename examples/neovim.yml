@@ -1,0 +1,35 @@
+# Tests published packages of an unrelated project, https://github.com/neovim/neovim.
+version: 1
+packages:
+  - name: neovim-appimage
+    type: appimage
+    image: ubuntu:24.04
+    artifact:
+      repo: neovim/neovim
+      tag: v0.13.0
+      asset: nvim-linux-x86_64.appimage
+    sha256: d5858ee18ca10964e5534b07e6f39764aadf437cae98df7d8fbc21f820a7e99d
+    expected_version: 0.13.0
+    files: [usr/bin/nvim]
+    tests: &tests
+      - name: runs a script without a terminal
+        args: [--headless, --clean, +echo 6*7, +q]
+        output_contains: "42"
+    uninstall:
+      keep: ["/home/pst/.local/state/nvim/**", "/tmp/nvim.*"]
+
+  - name: neovim-msi
+    type: msi
+    artifact:
+      repo: neovim/neovim
+      tag: v0.13.0
+      asset: nvim-win64.msi
+    sha256: 8a6df85c51457e44fb2f779a4591c1e26a9d5463a5e08d031a17a43b9cecafad
+    install_dir: '%ProgramFiles%\Neovim'
+    executable: bin/nvim.exe
+    expected_version: 0.13.0
+    package_version: 0.13.0
+    files: [share/nvim/runtime]
+    tests: *tests
+    uninstall:
+      keep: ['%LOCALAPPDATA%\nvim-data']

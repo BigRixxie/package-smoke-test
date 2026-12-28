@@ -1,0 +1,40 @@
+# Copy to .github/workflows/release.yml. Builds, tests the exact files, then publishes them.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+      - run: ./build-packages.sh # your own build, it writes packages to dist/
+      - uses: actions/upload-artifact@v7
+        with: { name: packages, path: dist }
+
+  test-packages:
+    needs: build
+    # no secrets and no write permission: this job runs the packages
+    uses: BigRixxie/package-smoke-test/.github/workflows/test-packages.yml@v0.1.0
+    with:
+      artifact: packages # goes to dist/
+      vars: VERSION=${{ needs.build.outputs.version }}
+
+  publish:
+    needs: test-packages
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: packages, path: dist }
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

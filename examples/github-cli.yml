@@ -1,4 +1,5 @@
 # Tests published releases of an unrelated project, https://github.com/cli/cli (MIT).
+# Its MSI is not here: runners of GitHub already have the program installed.
 # Run with --var VERSION=2.108.0
 version: 1
 packages:
@@ -34,22 +35,6 @@ packages:
     tests: *tests
     uninstall:
       keep: ["/home/pst/.config/gh/**", "/home/pst/.local/state/gh/**"]
-
-  - name: gh-msi
-    type: msi
-    artifact:
-      repo: cli/cli
-      tag: v${VERSION}
-      asset: gh_${VERSION}_windows_amd64.msi
-    checksums: gh_${VERSION}_checksums.txt
-    install_dir: '%ProgramFiles%\GitHub CLI'
-    executable: gh.exe
-    expected_version: ${VERSION}
-    package_version: ${VERSION}
-    on_path: [gh]
-    tests: *tests
-    uninstall:
-      keep: ['%APPDATA%\GitHub CLI', '%LOCALAPPDATA%\GitHub CLI']
 
   - name: gh-zip
     type: zip

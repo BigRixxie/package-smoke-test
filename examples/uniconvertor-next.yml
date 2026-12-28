@@ -78,6 +78,9 @@ packages:
     on_path: [uniconvertor]
     shortcuts: [UniConvertor Next]
     tests: *tests
+    uninstall:
+      # settings of the user
+      keep: ['%USERPROFILE%\.config\uc2']
 
   - name: windows-portable
     type: zip
@@ -90,3 +93,6 @@ packages:
     version_args: [--parts]
     executable: "*/uniconvertor.exe"
     tests: *tests
+    uninstall:
+      # settings of the user
+      keep: ['%USERPROFILE%\.config\uc2']

@@ -18,7 +18,7 @@ _PATH = "/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 class MacTarget(LocalTarget):
     def prepare(self) -> None:
         self.environment = f"macOS {platform.mac_ver()[0]} {platform.machine()}, this machine"
-        self.before = self.snapshot()
+        self.remember_files()
 
     def shallow_dirs(self) -> Iterable[str]:
         library = ("Application Support", "Caches", "LaunchAgents", "LaunchDaemons", "Preferences")

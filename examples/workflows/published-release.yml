@@ -1,0 +1,29 @@
+# Copy to .github/workflows/check-release.yml. Tests files which are already published,
+# with a configuration whose artifacts are release assets.
+name: Check a release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version, for example 1.2.3
+        required: true
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: BigRixxie/package-smoke-test@v0.1.0
+        with:
+          vars: VERSION=${{ inputs.version }}
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-report-${{ matrix.os }}
+          path: smoke-report

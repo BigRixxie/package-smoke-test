@@ -120,7 +120,9 @@ def test_timeout_processes_and_user_data(tmp_path: Path, monkeypatch, capsys) ->
     assert "did not end in 2 seconds" in checks["test hangs"]["message"]
     assert "/home/pst/.config" in checks["leftover files"]["message"]
     assert "secret-of-the-job" not in checks["test env"]["output"]
-    assert not [x for x in capsys.readouterr().out.splitlines() if x.strip().startswith("::")]
+    lines = [line.strip() for line in capsys.readouterr().out.splitlines()]
+    assert "| ::error::fake" in lines
+    assert not [line for line in lines if line.startswith(("::error::", "##["))]
 
     kept = {**TAR, "tests": tests[-1:], "uninstall": {"keep": ["/home/pst/.config/demo/**"]}}
     code, checks, _ = run(tmp_path, kept)

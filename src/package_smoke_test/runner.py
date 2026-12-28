@@ -9,10 +9,10 @@ import time
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import partial
+from functools import cache, partial
 from pathlib import Path
 
-from . import artifact
+from . import artifact, process
 from .config import Package, SmokeTest
 from .errors import CheckFailed
 from .process import Completed
@@ -49,9 +49,25 @@ def current_system() -> str:
     return {"win32": "Windows", "darwin": "macOS"}.get(sys.platform, "Linux")
 
 
-def runs_here(package: Package) -> bool:
-    # Linux packages run in containers, which are available on every system with Docker
-    return package.system in ("Linux", current_system())
+def missing_here(package: Package) -> str | None:
+    """What this machine lacks to test the package, or None."""
+    system = current_system()
+    if package.system == system:
+        return None
+    if package.system == "Linux" and _has_linux_containers():
+        return None
+    needed = "Linux, or Docker with Linux containers" if package.system == "Linux" else ""
+    return f"needs {needed or package.system}, this is {system}"
+
+
+@cache
+def _has_linux_containers() -> bool:
+    # Docker on Windows runners of GitHub has only Windows containers
+    try:
+        done = process.run(["docker", "info", "--format", "{{.OSType}}"], timeout=30)
+    except CheckFailed:
+        return False
+    return done.exit_code == 0 and done.output.strip().endswith("linux")
 
 
 def skip(package: Package, reason: str) -> PackageResult:

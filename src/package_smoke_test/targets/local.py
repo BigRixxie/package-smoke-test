@@ -43,6 +43,8 @@ def scan(directory: str, deep: bool) -> set[str]:
 
 class LocalTarget(Target):
     ignore_case = False
+    # directories which programs of the system create at any time
+    noise: tuple[str, ...] = ()
     before: set[str]
 
     def __init__(self, *args: object) -> None:
@@ -61,6 +63,11 @@ class LocalTarget(Target):
 
     def deep_dirs(self) -> list[str]:
         return [self.expand(path) for path in self.package.watch]
+
+    def remember_files(self) -> None:
+        # The shared directories belong to the system, even if this installer was the
+        # first to need one, such as AppData\\Local\\Programs.
+        self.before = self.snapshot() | set(self.shallow_dirs())
 
     def snapshot(self) -> set[str]:
         found: set[str] = set()
@@ -124,5 +131,5 @@ class LocalTarget(Target):
         for path in list(new):
             if os.path.isdir(path) and not os.path.islink(path):
                 new |= scan(path, deep=True)
-        keep = [self.expand(pattern) for pattern in self.package.uninstall.keep]
+        keep = [self.expand(pattern) for pattern in (*self.noise, *self.package.uninstall.keep)]
         return unexpected(new, keep, self.ignore_case)

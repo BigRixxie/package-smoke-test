@@ -1,0 +1,12 @@
+name: Type of package or check
+description: Ask for a new format or a new check
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: What broke for your users that this would have found?
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: A public package to try it with
+      placeholder: https://github.com/owner/project/releases/tag/v1.0

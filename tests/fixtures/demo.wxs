@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <?ifdef LEFTOVERS ?><?define Permanent = "yes" ?><?else ?><?define Permanent = "no" ?><?endif ?>
   <Product Id="*" Name="PST Demo" Language="1033" Version="1.2.3" Manufacturer="Nobody"
            UpgradeCode="6B0D0C0E-52A5-4F0B-9C0B-1D8D2B1F0A11">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"/>
@@ -23,11 +24,7 @@
           </Component>
           <Directory Id="Data" Name="data">
             <?ifndef MISSING_FILE ?>
-            <?ifdef LEFTOVERS ?>
-            <Component Id="Header" Guid="6B0D0C0E-52A5-4F0B-9C0B-1D8D2B1F0A13" Win64="yes" Permanent="yes">
-            <?else ?>
-            <Component Id="Header" Guid="6B0D0C0E-52A5-4F0B-9C0B-1D8D2B1F0A14" Win64="yes">
-            <?endif ?>
+            <Component Id="Header" Guid="6B0D0C0E-52A5-4F0B-9C0B-1D8D2B1F0A13" Win64="yes" Permanent="$(var.Permanent)">
               <File Id="HeaderFile" Source="$(var.App)\data\header.txt" KeyPath="yes"/>
             </Component>
             <?endif ?>
