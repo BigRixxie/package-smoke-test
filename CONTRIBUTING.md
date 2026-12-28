@@ -43,6 +43,7 @@ that on your own computer: open a pull request and CI runs them.
 
 ## Release
 
-1. Set the version in `src/package_smoke_test/__init__.py` and update `CHANGELOG.md`.
+1. Set the version in `src/package_smoke_test/__init__.py` update `CHANGELOG.md`
+   and write `docs/releases/vX.Y.Z.md`. CI of this commit must have passed.
 2. Push the tag `vX.Y.Z`. A workflow builds the files and makes a **draft** release.
 3. Compare the checksums with `scripts/build.sh dist` of the same commit, then publish.

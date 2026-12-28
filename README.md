@@ -10,7 +10,7 @@ Package Smoke Test takes the exact files you are about to release and does with 
 what a user does. It works with any programming language and any build system, as a
 GitHub Action, a reusable workflow or a command line program.
 
-*Status: 0.1.0 release candidate.*
+*Status: 0.1.0, the first version. The configuration format can still change before 1.0.*
 
 ## Quick start
 

@@ -63,6 +63,24 @@ and they stay after uninstallation. The configuration allows that with `keep`.
 | [Neovim](https://github.com/neovim/neovim) 0.13.0, `.msi` | Windows Server 2025 | **passed** |
 | Neovim 0.13.0, AppImage | Ubuntu 24.04 | **passed**; it leaves `/tmp/nvim.USER`, allowed with `keep` |
 
+## Called from another repository
+
+A separate private repository called the reusable workflow and the action, both at commit
+`9f80483`. There was no release or tag at that time, so nothing depends on release files.
+Private repositories need the *Access* setting of Actions for this; a public one does not.
+
+| Caller | Expected | Result |
+| --- | --- | --- |
+| The two files of the quick start in the README | passes | **passed**, 8 checks |
+| Ubuntu 24.04 DEB of UniConvertor Next, SVG to FIG, content of the FIG file | passes | **passed**, 11 checks |
+| The same with `expected_version: 9.9.9` | fails only in `version` | **failed**, *the program does not report version 9.9.9*; the 10 other checks passed |
+| [before-release.yml](../examples/workflows/before-release.yml), right version, Ubuntu and Windows | publishes | **published** the files with their original checksums |
+| before-release.yml, tag of a wrong version | does not publish | **failed** on both systems, `publish` was skipped |
+| [published-release.yml](../examples/workflows/published-release.yml), Ubuntu and Windows | passes | **passed** |
+
+`report.json` and `junit.xml` of the first three were compared: same checks, same result,
+right numbers of failures, and every log exists.
+
 ## Not tested
 
 - Inno Setup and DMG packages of other projects, only samples made here.
@@ -72,4 +90,3 @@ and they stay after uninstallation. The configuration allows that with `keep`.
 - `stays_running` with a real graphical program, only with a console program.
 - Self-hosted runners and GitHub Enterprise Server. The reusable workflow cannot work on
   Enterprise Server, because it needs `uses: $/`.
-- The reusable workflow called from another repository. CI calls it from this one.

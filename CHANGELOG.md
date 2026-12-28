@@ -3,7 +3,7 @@
 Versions follow [Semantic Versioning](https://semver.org). Before 1.0 a minor version
 can change the configuration format; the change is then described here.
 
-## 0.1.0, release candidate
+## 0.1.0, 28 December 2026
 
 First version.
 

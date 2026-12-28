@@ -26,6 +26,8 @@ jobs:
     uses: BigRixxie/package-smoke-test/.github/workflows/test-packages.yml@v0.1.0
     with:
       artifact: packages # goes to dist/
+      # each runner must have a package to test, so leave out windows-latest without one
+      runners: '["ubuntu-latest", "windows-latest"]'
       vars: VERSION=${{ needs.build.outputs.version }}
 
   publish:
