@@ -1,0 +1,77 @@
+# Tests published releases of an unrelated project, https://github.com/cli/cli (MIT).
+# Run with --var VERSION=2.108.0
+version: 1
+packages:
+  - name: gh-deb
+    type: deb
+    image: debian:13
+    artifact: &deb
+      repo: cli/cli
+      tag: v${VERSION}
+      asset: gh_${VERSION}_linux_amd64.deb
+    checksums: gh_${VERSION}_checksums.txt
+    executable: gh
+    expected_version: ${VERSION}
+    package_version: ${VERSION}
+    files: [/usr/share/man/man1/gh.1]
+    tests: &tests
+      - args: [--help]
+        output_contains: USAGE
+      - name: configuration is written
+        args: [config, set, editor, vim]
+
+  - name: gh-tar.gz
+    type: tar.gz
+    image: debian:13
+    artifact:
+      repo: cli/cli
+      tag: v${VERSION}
+      asset: gh_${VERSION}_linux_amd64.tar.gz
+    checksums: gh_${VERSION}_checksums.txt
+    executable: gh_*/bin/gh
+    expected_version: ${VERSION}
+    files: ["gh_*/LICENSE"]
+    tests: *tests
+    uninstall:
+      keep: ["/home/pst/.config/gh/**", "/home/pst/.local/state/gh/**"]
+
+  - name: gh-msi
+    type: msi
+    artifact:
+      repo: cli/cli
+      tag: v${VERSION}
+      asset: gh_${VERSION}_windows_amd64.msi
+    checksums: gh_${VERSION}_checksums.txt
+    install_dir: '%ProgramFiles%\GitHub CLI'
+    executable: gh.exe
+    expected_version: ${VERSION}
+    package_version: ${VERSION}
+    on_path: [gh]
+    tests: *tests
+    uninstall:
+      keep: ['%APPDATA%\GitHub CLI', '%LOCALAPPDATA%\GitHub CLI']
+
+  - name: gh-zip
+    type: zip
+    artifact:
+      repo: cli/cli
+      tag: v${VERSION}
+      asset: gh_${VERSION}_windows_amd64.zip
+    checksums: gh_${VERSION}_checksums.txt
+    executable: bin/gh.exe
+    expected_version: ${VERSION}
+    tests: *tests
+    uninstall:
+      keep: ['%APPDATA%\GitHub CLI', '%LOCALAPPDATA%\GitHub CLI']
+
+  - name: gh-pkg
+    type: pkg
+    artifact:
+      repo: cli/cli
+      tag: v${VERSION}
+      asset: gh_${VERSION}_macOS_universal.pkg
+    checksums: gh_${VERSION}_checksums.txt
+    executable: /usr/local/bin/gh
+    expected_version: ${VERSION}
+    on_path: [gh]
+    tests: *tests

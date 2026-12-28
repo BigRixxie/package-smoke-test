@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="PST Demo" Language="1033" Version="1.2.3" Manufacturer="Nobody"
+           UpgradeCode="6B0D0C0E-52A5-4F0B-9C0B-1D8D2B1F0A11">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perMachine" Platform="x64"/>
+    <MediaTemplate EmbedCab="yes"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramMenuFolder"/>
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="PST Demo">
+          <Component Id="Main" Guid="6B0D0C0E-52A5-4F0B-9C0B-1D8D2B1F0A12" Win64="yes">
+            <CreateFolder/>
+            <?ifndef MISSING_PROGRAM ?>
+            <File Id="Demo" Source="$(var.App)\demo.exe"/>
+            <?endif ?>
+            <?ifdef BAD_SHORTCUT ?>
+            <Shortcut Id="Link" Directory="ProgramMenuFolder" Name="PST Demo" Target="[INSTALLFOLDER]absent.exe"/>
+            <?else ?>
+            <Shortcut Id="Link" Directory="ProgramMenuFolder" Name="PST Demo" Target="[INSTALLFOLDER]demo.exe"/>
+            <?endif ?>
+            <Environment Id="Path" Name="PATH" Action="set" Part="last" System="yes" Value="[INSTALLFOLDER]"/>
+            <RegistryValue Root="HKLM" Key="Software\PstDemo" Name="installed" Type="integer" Value="1" KeyPath="yes"/>
+          </Component>
+          <Directory Id="Data" Name="data">
+            <?ifndef MISSING_FILE ?>
+            <?ifdef LEFTOVERS ?>
+            <Component Id="Header" Guid="6B0D0C0E-52A5-4F0B-9C0B-1D8D2B1F0A13" Win64="yes" Permanent="yes">
+            <?else ?>
+            <Component Id="Header" Guid="6B0D0C0E-52A5-4F0B-9C0B-1D8D2B1F0A14" Win64="yes">
+            <?endif ?>
+              <File Id="HeaderFile" Source="$(var.App)\data\header.txt" KeyPath="yes"/>
+            </Component>
+            <?endif ?>
+          </Directory>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="All" Level="1">
+      <ComponentRef Id="Main"/>
+      <?ifndef MISSING_FILE ?><ComponentRef Id="Header"/><?endif ?>
+    </Feature>
+    <?ifdef FAILING_INSTALL ?>
+    <CustomAction Id="Fail" Error="The sample package fails on purpose"/>
+    <InstallExecuteSequence><Custom Action="Fail" After="InstallFiles">NOT Installed</Custom></InstallExecuteSequence>
+    <?endif ?>
+    <?ifdef BROKEN_UNINSTALLER ?>
+    <CustomAction Id="Fail" Error="The sample uninstaller fails on purpose"/>
+    <InstallExecuteSequence><Custom Action="Fail" After="InstallInitialize">REMOVE="ALL"</Custom></InstallExecuteSequence>
+    <?endif ?>
+  </Product>
+</Wix>

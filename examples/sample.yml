@@ -1,0 +1,27 @@
+# Tests the sample packages which CI of this repository builds into dist/.
+version: 1
+packages:
+  - name: demo-deb
+    type: deb
+    image: debian:13
+    artifact: ../dist/demo.deb
+    checksums: ../dist/SHA256SUMS
+    executable: demo
+    expected_version: ${VERSION}
+    shortcuts: [demo.desktop]
+    tests: &tests
+      - args: [--help]
+        output_contains: usage
+      - name: convert a file
+        args: [convert, drawing.svg, out.txt]
+        inputs: [inputs/drawing.svg]
+        creates: [out.txt]
+
+  - name: demo-tar.gz
+    type: tar.gz
+    image: ubuntu:24.04
+    artifact: ../dist/demo.tar.gz
+    checksums: ../dist/SHA256SUMS
+    executable: demo-${VERSION}/bin/demo
+    expected_version: ${VERSION}
+    tests: *tests

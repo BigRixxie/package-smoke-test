@@ -1,0 +1,38 @@
+name: Package Smoke Test
+description: Install, run and uninstall your release packages before your users do.
+author: Package Smoke Test contributors
+branding:
+  icon: package
+  color: blue
+inputs:
+  config:
+    description: Configuration file
+    default: package-smoke-test.yml
+  packages:
+    description: Names of packages to test, one per line. Empty means every package of this system.
+    default: ""
+  vars:
+    description: Values for ${NAME} in the configuration, one NAME=VALUE per line
+    default: ""
+  report-dir:
+    description: Directory for report.json, junit.xml, summary.md and logs
+    default: smoke-report
+  allow-host-install:
+    description: >
+      Set to true on a self-hosted Windows or macOS runner which is thrown away after the job.
+      Packages are installed on the runner itself.
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PST_ACTION: ${{ github.action_path }}
+        PST_CONFIG: ${{ inputs.config }}
+        PST_PACKAGES: ${{ inputs.packages }}
+        PST_VARS: ${{ inputs.vars }}
+        PST_REPORT_DIR: ${{ inputs.report-dir }}
+        PST_ALLOW_HOST_INSTALL: ${{ inputs.allow-host-install }}
+      run: |
+        if [ "$RUNNER_OS" = Windows ]; then python=python; else python=python3; fi
+        "$python" "$PST_ACTION/action/run.py"

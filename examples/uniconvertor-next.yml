@@ -1,0 +1,92 @@
+# Tests published releases of https://github.com/BigRixxie/uniconvertor-next (AGPL-3.0).
+# Nothing in that repository is changed, the files are only downloaded.
+version: 1
+packages:
+  - name: debian13-deb
+    type: deb
+    image: debian:13
+    artifact: &deb13
+      repo: BigRixxie/uniconvertor-next
+      tag: v2.1.0a1
+      asset: uniconvertor-next-2.1.0a1-debian13-amd64.deb
+    checksums: SHA256SUMS
+    expected_version: 2.1.0a1
+    version_args: [--parts]
+    executable: uniconvertor
+    package_version: 2.1.0~a1-1~debian13
+    files: [/usr/share/man/man1/uniconvertor.1.gz]
+    tests: &tests
+      - args: [--help]
+        output_contains: SVG
+      - name: SVG to PDF
+        args: [drawing.svg, drawing.pdf]
+        inputs: [inputs/drawing.svg]
+        creates: [drawing.pdf]
+      - name: missing input is an error
+        args: [absent.svg, out.pdf]
+        exit_code: 1
+
+  - name: ubuntu24.04-deb
+    type: deb
+    image: ubuntu:24.04
+    artifact:
+      repo: BigRixxie/uniconvertor-next
+      tag: v2.1.0a1
+      asset: uniconvertor-next-2.1.0a1-ubuntu24.04-amd64.deb
+    checksums: SHA256SUMS
+    expected_version: 2.1.0a1
+    version_args: [--parts]
+    executable: uniconvertor
+    tests: *tests
+
+  - name: ubuntu26.04-deb
+    type: deb
+    image: ubuntu:26.04
+    artifact:
+      repo: BigRixxie/uniconvertor-next
+      tag: v2.1.0a1
+      asset: uniconvertor-next-2.1.0a1-ubuntu26.04-amd64.deb
+    checksums: SHA256SUMS
+    expected_version: 2.1.0a1
+    version_args: [--parts]
+    executable: uniconvertor
+    tests: *tests
+
+  # Deliberately the wrong system: the release says that each package fits only one.
+  - name: debian13-deb-on-ubuntu24.04
+    type: deb
+    image: ubuntu:24.04
+    artifact: *deb13
+    checksums: SHA256SUMS
+    expected_version: 2.1.0a1
+    version_args: [--parts]
+    executable: uniconvertor
+    required: false
+
+  - name: windows-installer
+    type: nsis
+    artifact:
+      repo: BigRixxie/uniconvertor-next
+      tag: v2.1.0a1
+      asset: uniconvertor-next-2.1.0a1-windows-x64-setup.exe
+    checksums: SHA256SUMS
+    expected_version: 2.1.0a1
+    version_args: [--parts]
+    executable: uniconvertor.exe
+    package_version: 2.1.0a1
+    files: [LICENSE.txt, THIRD-PARTY.txt, licenses]
+    on_path: [uniconvertor]
+    shortcuts: [UniConvertor Next]
+    tests: *tests
+
+  - name: windows-portable
+    type: zip
+    artifact:
+      repo: BigRixxie/uniconvertor-next
+      tag: v2.1.0a1
+      asset: uniconvertor-next-2.1.0a1-windows-x64-portable.zip
+    checksums: SHA256SUMS
+    expected_version: 2.1.0a1
+    version_args: [--parts]
+    executable: "*/uniconvertor.exe"
+    tests: *tests

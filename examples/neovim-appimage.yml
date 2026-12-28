@@ -1,0 +1,18 @@
+# Tests a published AppImage of an unrelated project, https://github.com/neovim/neovim.
+version: 1
+packages:
+  - name: neovim-appimage
+    type: appimage
+    image: ubuntu:24.04
+    artifact:
+      repo: neovim/neovim
+      tag: v0.13.0
+      asset: nvim-linux-x86_64.appimage
+    expected_version: 0.13.0
+    files: [usr/bin/nvim]
+    tests:
+      - name: runs a script without a terminal
+        args: [--headless, --clean, +echo 6*7, +q]
+        output_contains: "42"
+    uninstall:
+      keep: ["/home/pst/.local/state/nvim/**", "/tmp/nvim.*"]
