@@ -10,7 +10,7 @@ venv=$(mktemp -d)
 trap 'rm -rf "$venv"' EXIT
 python3 -m venv "$venv"
 "$venv/bin/pip" install --quiet build==1.3.0 hatchling==1.27.0
-"$venv/bin/python" -m build --quiet --no-isolation --outdir "$1"
+"$venv/bin/python" -m build --no-isolation --outdir "$1"
 cd "$1"
 sha256sum -- *.whl *.tar.gz > SHA256SUMS
 cat SHA256SUMS
